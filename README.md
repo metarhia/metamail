@@ -15,16 +15,57 @@ const metamail = require('metamail');
 const auth = { user: 'marcus', password: 'marcus' };
 const smtp = metamail.smtp({ host: 'smtp.domain', port: 465, auth });
 
-const mail = await smtp.send({
+const result = await smtp.send({
   from: 'Marcus Aurelius <marcus@metarhia.com>',
   to: 'Renatus Cartesius <rene@metarhia.com>',
   subject: 'Hola!',
   text: 'Ciao mondo!',
   html: '<h1>Ciao mondo!</h1>',
+  attachments: [{ filename: 'hello.txt', content: 'Ciao mondo!' }],
 });
 
-console.log({ mail });
+console.log(result);
+// { messageId, envelope: { from, to }, accepted, rejected, response }
+
+await smtp.close();
 ```
+
+The connection is opened on the first `send()` and reused by the next ones, so
+call `close()` when it is not needed anymore. If the connection was lost, the
+next `send()` opens a new one.
+
+If some recipients are refused, the message is still sent to the others: check
+`rejected`, a list of `{ address, error }`. If all of them are refused, `send()`
+rejects.
+
+## Mail fields
+
+- `from`, `sender`, `to`, `cc`, `bcc`, `replyTo`: `'Name <user@domain>'`,
+  `{ name, address }`; lists also accept arrays and comma separated strings
+- `subject`, `text`, `html`, `date`, `messageId`, `inReplyTo`, `references`
+- `headers`: additional headers, `{ name: value }`
+- `attachments`: array of `{ filename, content, contentType, cid, encoding }`,
+  where `content` is a string, `Buffer` or `Readable`; use `cid` for images
+  embedded in `html`
+- `envelope`: `{ from, to }` to override SMTP sender and recipients
+
+Files are not read by path: use `fs.createReadStream(path)` as `content`. A
+stream can be sent only once: create a new one to send the mail again.
+
+## Options
+
+| Option              | Default               | Description                                                 |
+| ------------------- | --------------------- | ----------------------------------------------------------- |
+| `host`              |                       | Server host name, required                                  |
+| `port`              | `465` or `25`         | Depends on `secure`                                         |
+| `secure`            | `true` for port `465` | TLS from the start, otherwise STARTTLS                      |
+| `requireTLS`        | `false`               | Fail if the connection can not be encrypted                 |
+| `allowInsecureAuth` | `false`               | Allow to send credentials without encryption                |
+| `auth`              |                       | `{ user, password }` or `{ user, accessToken }` for XOAUTH2 |
+| `name`              | host name             | Client name for EHLO                                        |
+| `tls`               |                       | Additional options for `tls.connect`                        |
+| `connectTimeout`    | `30000`               | Inactivity while connecting, ms                             |
+| `timeout`           | `300000`              | Inactivity while waiting for a reply or an attachment, ms   |
 
 ## License & Contributors
 
