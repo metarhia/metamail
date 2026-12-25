@@ -18,7 +18,7 @@
     "metamail.d.ts"
   ],
   "engines": {
-    "node": "14 || 16 || 18"
+    "node": "22 || 24 || 26"
   },
   "repository": {
     "type": "git",
@@ -37,7 +37,7 @@
     "lint": "eslint . && prettier -c \"**/*.js\" \"**/*.json\" \"**/*.md\" \"**/.*rc\" \"**/*.ts\"",
     "types": "tsc -p tsconfig.json",
     "fmt": "prettier --write \"**/*.js\" \"**/*.json\" \"**/*.md\" \"**/.*rc\" \"**/*.ts\"",
-    "test": "npm run lint && npm run types && metatests test/unit.js"
+    "test": "npm run lint && npm run types && metatests test/unit.js test/message.js test/smtp.js"
   },
   "devDependencies": {
     "@types/node": "^18.0.5",
