@@ -392,7 +392,7 @@ check('Send: message over 1 MB', async (test, context) => {
   test.assert(getText(message) === text, 'text is intact');
   const file = findPart(
     parseMessage(message.content),
-    'application/octet-stream'
+    'application/octet-stream',
   );
   test.assert(file.content.equals(content), 'attachment is intact');
   test.strictSame(message.params, [`SIZE=${message.content.length}`]);
@@ -621,7 +621,7 @@ for (const [caption, fragment] of Object.entries(FRAGMENTS)) {
           RCPT: [null, '550-5.1.1 no such\r\n550-\r\n550 5.1.1 user'],
         },
       },
-      { auth: PASSWORD_AUTH, tls: { ca } }
+      { auth: PASSWORD_AUTH, tls: { ca } },
     );
     const result = await transport.send({ ...MAIL, cc: BLAISE });
     test.strictSame(result.accepted, [RENE]);
@@ -637,7 +637,7 @@ for (const [caption, fragment] of Object.entries(FRAGMENTS)) {
 check('TLS: implicit, SNI for a host name', async (test, context) => {
   const { server, transport } = await context.pair(
     { secure: true, starttls: true },
-    { host: 'localhost', secure: true, requireTLS: true, tls: { ca } }
+    { host: 'localhost', secure: true, requireTLS: true, tls: { ca } },
   );
   await transport.send(MAIL);
   test.strictSame(server.sessions[0].servername, 'localhost');
@@ -649,7 +649,7 @@ check('TLS: implicit, SNI for a host name', async (test, context) => {
 check('TLS: STARTTLS, SNI for a host name', async (test, context) => {
   const { server, transport } = await context.pair(
     { starttls: true },
-    { host: 'localhost', requireTLS: true, tls: { ca } }
+    { host: 'localhost', requireTLS: true, tls: { ca } },
   );
   await transport.send(MAIL);
   test.strictSame(server.sessions[0].servername, 'localhost');
@@ -713,7 +713,7 @@ check('TLS: extensions are updated after STARTTLS', async (test, context) => {
       secureExtensions: ['SIZE 100000', 'AUTH PLAIN'],
       credentials: CREDENTIALS,
     },
-    { auth: PASSWORD_AUTH, tls: { ca } }
+    { auth: PASSWORD_AUTH, tls: { ca } },
   );
   await transport.send(MAIL);
   test.strictSame(server.messages.length, 1);
@@ -732,7 +732,7 @@ check('TLS: data injected after STARTTLS reply', async (test, context) => {
   for (const STARTTLS of actions) {
     const { server, transport } = await context.pair(
       { starttls: true, script: { STARTTLS } },
-      { tls: { ca } }
+      { tls: { ca } },
     );
     await getError(test, transport.send(MAIL), STARTTLS.reply);
     await server.waitClosed();
@@ -758,7 +758,7 @@ check('TLS: STARTTLS refused with auth', async (test, context) => {
       credentials: CREDENTIALS,
       script: { STARTTLS: '454 4.7.0 not available' },
     },
-    { auth: PASSWORD_AUTH, tls: { ca } }
+    { auth: PASSWORD_AUTH, tls: { ca } },
   );
   await getError(test, transport.send(MAIL), 'send');
   await server.waitClosed();
@@ -798,7 +798,7 @@ for (const [method, auth, expected] of AUTH_CASES) {
   check(`Auth: ${method}`, async (test, context) => {
     const { server, transport } = await context.pair(
       { starttls: true, extensions, credentials: CREDENTIALS },
-      { auth, tls: { ca } }
+      { auth, tls: { ca } },
     );
     await transport.send(MAIL);
     await transport.send(MAIL);
@@ -816,7 +816,7 @@ for (const [method, auth, expected] of AUTH_CASES) {
     wrong[field] = 'wrong-secret';
     const { server, transport } = await context.pair(
       { secure: true, extensions, credentials: CREDENTIALS },
-      { auth: wrong, secure: true, tls: { ca } }
+      { auth: wrong, secure: true, tls: { ca } },
     );
     const err = await getError(test, transport.connect(), 'connect');
     checkSMTPError(test, err, '535', /^AUTH/);
@@ -837,7 +837,7 @@ check('Auth: no supported methods', async (test, context) => {
   for (const [extensions, auth] of cases) {
     const { server, transport } = await context.pair(
       { secure: true, extensions },
-      { auth, secure: true, tls: { ca } }
+      { auth, secure: true, tls: { ca } },
     );
     await getError(test, transport.connect(), extensions[0]);
     await server.waitClosed();
@@ -849,7 +849,7 @@ check('Auth: refused without encryption', async (test, context) => {
   for (const auth of [PASSWORD_AUTH, TOKEN_AUTH]) {
     const { server, transport } = await context.pair(
       { extensions: [AUTH_ALL], credentials: CREDENTIALS },
-      { auth }
+      { auth },
     );
     await getError(test, transport.connect(), 'connect');
     await server.waitClosed();
@@ -860,7 +860,7 @@ check('Auth: refused without encryption', async (test, context) => {
 check('Auth: allowInsecureAuth', async (test, context) => {
   const { server, transport } = await context.pair(
     { extensions: [AUTH_ALL], credentials: CREDENTIALS },
-    { auth: PASSWORD_AUTH, allowInsecureAuth: true }
+    { auth: PASSWORD_AUTH, allowInsecureAuth: true },
   );
   await transport.send(MAIL);
   test.strictSame(server.messages.length, 1);
@@ -909,7 +909,7 @@ for (const step of ['MAIL', 'RCPT', 'DATA', 'MESSAGE']) {
   check(`Timeout: silence after ${step}`, async (test, context) => {
     const { server, transport } = await context.pair(
       { script: { [step]: [SILENCE] } },
-      { timeout: SHORT }
+      { timeout: SHORT },
     );
     await getError(test, transport.send(MAIL), step);
     await server.waitClosed();
@@ -934,7 +934,7 @@ check('Timeout: slow reply is not inactivity', async (test, context) => {
   const reply = `250 2.1.0 ${'x'.repeat(23)}`;
   const { server, transport } = await context.pair(
     { script: { MAIL: { reply, fragment: 1, fragmentDelay: 10 } } },
-    { timeout: 200 }
+    { timeout: 200 },
   );
   await transport.send(MAIL);
   test.strictSame(server.messages.length, 1);
@@ -961,7 +961,7 @@ for (const step of DROP_STEPS) {
         credentials: CREDENTIALS,
         script: { [step]: [DROP] },
       },
-      { auth: PASSWORD_AUTH, tls: { ca } }
+      { auth: PASSWORD_AUTH, tls: { ca } },
     );
     const mail = { ...MAIL, text: createLines(300000) };
     await getError(test, transport.send(mail), step);
@@ -978,7 +978,7 @@ check('Failure: next of concurrent calls reconnects', async (test, context) => {
     script: { DATA: [DROP] },
   });
   const sending = ['first', 'second'].map((subject) =>
-    transport.send({ ...MAIL, subject })
+    transport.send({ ...MAIL, subject }),
   );
   const results = await Promise.allSettled(sending);
   const statuses = results.map(({ status }) => status);
@@ -1063,7 +1063,7 @@ check('Close: server does not reply to QUIT', async (test, context) => {
   for (const QUIT of [SILENCE, DROP, no]) {
     const { server, transport } = await context.pair(
       { script: { QUIT } },
-      { timeout: SHORT }
+      { timeout: SHORT },
     );
     await transport.connect();
     await transport.close();
@@ -1143,7 +1143,7 @@ check('Connection: send and sendSequence', async (test, context) => {
     return 'result';
   });
   const next = connection.sendSequence(() =>
-    connection.send(command('RSET', 'RSET', '250'))
+    connection.send(command('RSET', 'RSET', '250')),
   );
   test.strictSame(await sequence, 'result');
   await next;
@@ -1256,7 +1256,7 @@ check(
       client.destroy();
       server.close();
     }
-  }
+  },
 );
 
 check(
@@ -1271,7 +1271,7 @@ check(
     await next;
     await transport.close();
     test.strictSame(server.messages.length, 1);
-  }
+  },
 );
 
 suite.endAfterSubtests();

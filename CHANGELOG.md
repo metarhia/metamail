@@ -21,6 +21,7 @@
 - Fix crash on socket errors and socket leak after failed connection
 - Fix lock order
 - Support node.js 22, 24 and 26, drop 14, 16 and 18
+- Update dev dependencies, migrate to eslint flat config
 
 ## [0.0.0][] - 2022-05-07
 
