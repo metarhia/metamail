@@ -57,8 +57,7 @@ export interface SendResult {
 }
 
 export type SMTPAuth =
-  | { user: string; password: string }
-  | { user: string; accessToken: string };
+  { user: string; password: string } | { user: string; accessToken: string };
 
 export interface SMTPOptions {
   host: string;

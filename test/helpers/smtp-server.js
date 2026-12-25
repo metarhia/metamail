@@ -293,7 +293,7 @@ class Session {
     const { user, password } = this.server.options.credentials || {};
     if (verb === 'AUTH_PASSWORD') {
       return this.authResult(
-        this.authUser === user && decode(line) === password
+        this.authUser === user && decode(line) === password,
       );
     }
     if (line === '') return this.authResult(false);
@@ -471,7 +471,7 @@ class SMTPServer extends EventEmitter {
 
   waitClosed() {
     return this.waitFor(
-      ({ opened, closed }) => opened > 0 && opened === closed
+      ({ opened, closed }) => opened > 0 && opened === closed,
     );
   }
 

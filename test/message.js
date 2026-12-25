@@ -15,7 +15,7 @@ const decodeWords = (value) =>
   value
     .replace(/(=\?[^ ]+\?=) +(?==\?)/g, '$1')
     .replace(/=\?UTF-8\?B\?([^?]*)\?=/g, (_, data) =>
-      Buffer.from(data, 'base64').toString()
+      Buffer.from(data, 'base64').toString(),
     );
 
 const build = async (mail, options) => {
@@ -68,9 +68,9 @@ metatests.test('Address: parse', async (test) => {
   ]);
   test.strictSame(
     parseAddresses(['u@пример.рф', 'u@[127.0.0.1]', '"u,v"@b.com']).map(
-      ({ address }) => address
+      ({ address }) => address,
     ),
-    ['u@xn--e1afmkfd.xn--p1ai', 'u@[127.0.0.1]', '"u,v"@b.com']
+    ['u@xn--e1afmkfd.xn--p1ai', 'u@[127.0.0.1]', '"u,v"@b.com'],
   );
   test.end();
 });
@@ -159,7 +159,7 @@ metatests.test('Message: headers', async (test) => {
   test.strictSame(headers['in-reply-to'], '<parent@metarhia.com>');
   test.strictSame(
     headers['references'],
-    '<root@metarhia.com> <parent@metarhia.com>'
+    '<root@metarhia.com> <parent@metarhia.com>',
   );
   test.strictSame(headers['mime-version'], '1.0');
   test.strictSame(headers['x-one'], '1');
@@ -248,9 +248,9 @@ metatests.test('Message: text encodings', async (test) => {
     ['.\n..\n.dot', '7bit'],
     ['x'.repeat(998), '7bit'],
     ['x'.repeat(999), 'quoted-printable'],
-    ['a = b \t\n\n' + 'word '.repeat(500) + 'é 👋\nend ', 'quoted-printable'],
+    [`a = b \t\n\n${'word '.repeat(500)}é 👋\nend `, 'quoted-printable'],
     ['nul \0 and some more text', 'quoted-printable'],
-    [CYRILLIC.repeat(50) + '\n' + CYRILLIC, 'base64'],
+    [`${CYRILLIC.repeat(50)}\n${CYRILLIC}`, 'base64'],
   ];
   for (const [text, encoding] of cases) {
     const message = await build({ text });
@@ -462,7 +462,7 @@ metatests.test('Message: refused mail destroys streams', async (test) => {
   await checkRejects(
     test,
     { to: 'bad', attachments },
-    'Invalid email address: "bad"'
+    'Invalid email address: "bad"',
   );
   test.strictSame([missing.destroyed, endless.destroyed], [true, true]);
   await new Promise((resolve) => {
@@ -487,7 +487,7 @@ metatests.test('Message: stalled stream', async (test) => {
   const mail = { ...BASE, attachments: [{ content }] };
   await test.rejects(
     createMessage(mail, { timeout: 30 }),
-    new Error('Attachment stream timed out')
+    new Error('Attachment stream timed out'),
   );
   test.strictSame(content.destroyed, true);
   test.end();

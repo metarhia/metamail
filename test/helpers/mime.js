@@ -6,7 +6,7 @@ const decodeQuotedPrintable = (body) => {
   const bytes = body
     .replace(/=\r\n/g, '')
     .replace(/=([0-9A-F]{2})/g, (_, hex) =>
-      String.fromCharCode(parseInt(hex, 16))
+      String.fromCharCode(parseInt(hex, 16)),
     );
   return Buffer.from(bytes, 'latin1');
 };
@@ -32,7 +32,7 @@ const parsePart = (source) => {
   const part = { type, headers, head, parts: [] };
   if (type.startsWith('multipart/')) {
     const [, boundary] = headers['content-type'].match(/boundary="([^"]+)"/);
-    const chunks = ('\r\n' + body).split(`\r\n--${boundary}`);
+    const chunks = `\r\n${body}`.split(`\r\n--${boundary}`);
     part.boundary = boundary;
     part.closed = chunks.pop() === '--\r\n';
     part.parts = chunks.slice(1).map((chunk) => parsePart(chunk.slice(2)));
